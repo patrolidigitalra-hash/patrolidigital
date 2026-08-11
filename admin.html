@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Patroli Digital — Admin</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<div class="admin-shell">
+  <aside class="sidebar">
+    <div class="mark-row">
+      <div class="mark">PD</div>
+      <div>PATROLI<br/>DIGITAL</div>
+    </div>
+    <nav id="sidebarNav">
+      <button data-view="dashboard" class="active">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4v8H3zm7-6h4v14h-4zm7-4h4v18h-4z"/></svg>
+        Dashboard
+      </button>
+      <button data-view="peta">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+        Peta Monitoring
+      </button>
+      <button data-view="checkpoint">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Kelola Checkpoint
+      </button>
+      <button data-view="petugas">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m5-1.13a4 4 0 100-8 4 4 0 000 8zm6 0a4 4 0 10-1-7.87"/></svg>
+        Kelola Petugas
+      </button>
+      <button data-view="log">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+        Log Patroli
+      </button>
+      <button data-view="insiden">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-8.25 3.75h.008v.008h-.008v-.008z"/></svg>
+        Laporan Kejadian
+      </button>
+    </nav>
+    <div class="logout-row">
+      <button class="btn btn-ghost btn-sm btn-block" id="logoutBtn">Keluar</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="app-topbar">
+      <div class="topbar-id">
+        <div class="who">Masuk sebagai<br/><b id="userName">—</b></div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;"></div>
+    </header>
+
+    <div class="app-body">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="view active" id="view-dashboard">
+        <div class="section-title"><h2>Ringkasan Hari Ini</h2></div>
+        <div class="stat-grid">
+          <div class="panel stat-card"><div class="label">Checkpoint Terdaftar</div><div class="value" id="statCheckpoints">0</div></div>
+          <div class="panel stat-card"><div class="label">Kunjungan Hari Ini</div><div class="value amber" id="statPatrolsToday">0</div></div>
+          <div class="panel stat-card"><div class="label">Petugas Aktif</div><div class="value green" id="statActivePetugas">0</div></div>
+          <div class="panel stat-card"><div class="label">Insiden Belum Ditindak</div><div class="value red" id="statOpenIncidents">0</div></div>
+        </div>
+
+        <div class="section-title"><h2>Aktivitas Terbaru</h2></div>
+        <div class="panel table-wrap">
+          <table>
+            <thead><tr><th>Waktu</th><th>Petugas</th><th>Checkpoint</th><th>Status</th></tr></thead>
+            <tbody id="recentBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ PETA MONITORING ============ -->
+      <section class="view" id="view-peta">
+        <div class="section-title">
+          <h2>Peta Monitoring</h2>
+          <span class="count text-faint">Titik amber = checkpoint · titik hijau = kunjungan terakhir petugas</span>
+        </div>
+        <div class="panel map-panel" id="mapPanel"></div>
+      </section>
+
+      <!-- ============ KELOLA CHECKPOINT ============ -->
+      <section class="view" id="view-checkpoint">
+        <div class="section-title flex-between">
+          <h2>Kelola Checkpoint</h2>
+          <div class="gap-8">
+            <button class="btn btn-primary btn-sm" id="addCpBtn">+ Tambah Checkpoint</button>
+            <button class="btn btn-sm" id="downloadAllQrBtn">Unduh Semua QR</button>
+            <button class="btn btn-sm" id="downloadAllZipBtn">Unduh Semua (ZIP)</button>
+          </div>
+        </div>
+        <div class="panel table-wrap">
+          <table>
+            <thead><tr><th>Nama</th><th>Koordinat</th><th>Radius</th><th>QR</th><th></th></tr></thead>
+            <tbody id="cpBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ KELOLA PETUGAS ============ -->
+      <section class="view" id="view-petugas">
+        <div class="section-title flex-between">
+          <h2>Kelola Petugas</h2>
+          <div class="gap-8" style="align-items:center;">
+            <select id="petugasGroupFilter" class="mono" style="background:var(--bg-raised); color:var(--text); border:1px solid var(--hairline); border-radius:6px; padding:6px 8px;">
+              <option value="all">Semua Regu</option>
+              <option value="REGU A">REGU A</option>
+              <option value="REGU B">REGU B</option>
+              <option value="REGU C">REGU C</option>
+              <option value="REGU D">REGU D</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="addPetugasBtn">+ Tambah Petugas</button>
+          </div>
+        </div>
+        <div class="panel table-wrap">
+          <table>
+            <thead><tr><th>Nama</th><th>Username</th><th>Kunjungan Hari Ini</th><th>Regu</th><th>Shift</th><th></th></tr></thead>
+            <tbody id="petugasBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ LOG PATROLI ============ -->
+      <section class="view" id="view-log">
+        <div class="section-title">
+          <h2>Log Patroli</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label style="font-size:13px;">Dari <input type="date" id="logFrom" style="margin-left:6px;"/></label>
+            <label style="font-size:13px;">Sampai <input type="date" id="logTo" style="margin-left:6px;"/></label>
+            <button class="btn btn-sm" id="logClearFilter">Reset</button>
+            <span class="count" id="logCount">0 catatan</span>
+          </div>
+        </div>
+        <div class="panel table-wrap">
+          <table>
+            <thead><tr><th>Waktu</th><th>Petugas</th><th>Checkpoint</th><th>Status</th><th>Catatan</th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ LAPORAN KEJADIAN ============ -->
+      <section class="view" id="view-insiden">
+        <div class="section-title">
+          <h2>Laporan Kejadian</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label style="font-size:13px;">Dari <input type="date" id="incFrom" style="margin-left:6px;"/></label>
+            <label style="font-size:13px;">Sampai <input type="date" id="incTo" style="margin-left:6px;"/></label>
+            <button class="btn btn-sm" id="incClearFilter">Reset</button>
+            <span class="count" id="incCount">0 laporan</span>
+          </div>
+        </div>
+        <div class="panel table-wrap">
+          <table>
+            <thead><tr><th>Waktu</th><th>Petugas</th><th>Tingkat</th><th>Deskripsi</th><th>Status</th><th></th></tr></thead>
+            <tbody id="incBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ============ MODAL: TAMBAH/EDIT CHECKPOINT ============ -->
+<div class="modal-overlay" id="cpModal">
+  <div class="panel modal">
+    <button class="modal-close" data-close>&times;</button>
+    <h3 id="cpModalTitle">Tambah Checkpoint</h3>
+    <div class="sub">Klik peta kecil untuk mengatur koordinat, atau isi manual.</div>
+    <form id="cpForm">
+      <input type="hidden" id="cpId" />
+      <div class="field"><label for="cpName">Nama Checkpoint</label><input type="text" id="cpName" required /></div>
+      <div class="field" style="display:flex; gap:12px; align-items:flex-end;">
+        <div style="flex:1">
+          <label for="cpLat">Latitude</label>
+          <input type="text" id="cpLat" required />
+        </div>
+        <div style="flex:1">
+          <label for="cpLng">Longitude</label>
+          <input type="text" id="cpLng" required />
+        </div>
+        <div style="width:180px;">
+          <button type="button" class="btn btn-sm" id="useCurrentPosBtn">Gunakan posisi saat ini</button>
+        </div>
+      </div>
+      <div class="field"><label for="cpRadius">Radius Verifikasi GPS (meter)</label><input type="number" id="cpRadius" value="60" min="10" required /></div>
+      <div class="field"><label for="cpCode">Kode Checkpoint (untuk QR, opsional)</label><input type="text" id="cpCode" placeholder="mis. CP-GERBANG-01" /></div>
+      <div id="cpMiniMap" style="height:180px; border-radius:8px; overflow:hidden; margin-bottom:16px; border:1px solid var(--hairline);"></div>
+      <button type="submit" class="btn btn-primary btn-block">Simpan Checkpoint</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: QR CHECKPOINT ============ -->
+<div class="modal-overlay" id="qrModal">
+  <div class="panel modal">
+    <button class="modal-close" data-close>&times;</button>
+    <h3 id="qrModalTitle">Kode QR Checkpoint</h3>
+    <div class="sub">Cetak dan tempel kode ini di lokasi checkpoint.</div>
+    <div class="qr-download-card">
+      <div id="qrCanvasWrap"></div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-sm" id="downloadQrBtn">Unduh PNG</button>
+        <button class="btn btn-sm" id="openQrBtn">Buka di tab baru</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: ALL QR CHECKPOINTS ============ -->
+<div class="modal-overlay" id="qrAllModal">
+  <div class="panel modal">
+    <button class="modal-close" data-close>&times;</button>
+    <h3>Kode QR Semua Checkpoint</h3>
+    <div class="sub">Unduh PNG untuk setiap checkpoint.</div>
+    <div id="qrAllWrap" class="qr-all-grid"></div>
+  </div>
+</div>
+
+<!-- ============ MODAL: TAMBAH/EDIT PETUGAS ============ -->
+<div class="modal-overlay" id="petugasModal">
+  <div class="panel modal">
+    <button class="modal-close" data-close>&times;</button>
+    <h3 id="petugasModalTitle">Tambah Petugas</h3>
+    <div id="petugasModalNote" class="sub" style="margin-bottom:12px; display:none;"></div>
+    <form id="petugasForm">
+      <input type="hidden" id="petugasId" />
+      <div class="field"><label for="petugasName">Nama Lengkap</label><input type="text" id="petugasName" required /></div>
+      <div class="field"><label for="petugasUsername">Username</label><input type="text" id="petugasUsername" required /></div>
+      <div class="field" id="petugasGroupField"><label for="petugasGroup">Regu</label>
+        <select id="petugasGroup" style="background:var(--bg-raised); color:var(--text); border:1px solid var(--hairline); border-radius:6px; padding:8px;">
+          <option value="REGU A">REGU A</option>
+          <option value="REGU B">REGU B</option>
+          <option value="REGU C">REGU C</option>
+          <option value="REGU D">REGU D</option>
+        </select>
+      </div>
+      <div id="petugasCredentialFields">
+        <div class="field"><label for="petugasPassword">Kata Sandi</label><input type="text" id="petugasPassword" required /></div>
+      </div>
+      <div id="petugasIsDanruField" class="field" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="petugasIsDanru" />
+        <label for="petugasIsDanru">Jadikan Danru (ketua regu)</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Simpan Petugas</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script>
+  if (typeof QRCode === "undefined") {
+    document.write('<script src="js/qrcode.min.js"><\/script>');
+  }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="js/db.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

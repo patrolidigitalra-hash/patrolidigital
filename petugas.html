@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Patroli Digital — Petugas</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<header class="app-topbar">
+  <div class="topbar-id">
+    <div class="mark">PD</div>
+    <div class="who">Petugas Aktif<br/><b id="userName">—</b></div>
+  </div>
+  <div class="shift-spot">
+    <label class="mono text-dim" style="font-size:11px; margin-right:8px;">Shift</label>
+    <select id="shiftSelect" class="mono" style="background:transparent; border:1px solid var(--hairline); color:var(--text); padding:6px 8px; border-radius:6px;">
+      <option value="pagi">Pagi</option>
+      <option value="siang">Siang</option>
+      <option value="sore">Sore</option>
+    </select>
+  </div>
+  <button class="btn btn-ghost btn-sm" id="logoutBtn">Keluar</button>
+  <button class="btn btn-sm" id="addGroupMemberBtn" style="margin-left:12px; display:none">+ Tambah Anggota Regu</button>
+</header>
+
+<main class="app-body">
+
+  <!-- ============ VIEW: CHECKPOINT ============ -->
+  <section class="view active" id="view-checkpoint">
+    <div class="section-title">
+      <h2>Titik Checkpoint</h2>
+      <span class="count" id="cpCount">0 titik</span>
+    </div>
+    <div class="panel" id="memberSelectionPanel" style="display:none; margin-bottom:16px;">
+      <div class="field"><label for="memberName1">Nama Anggota Regu</label>
+        <input type="text" id="memberName1" class="mono" style="background:var(--bg-raised); color:var(--text); border:1px solid var(--hairline); border-radius:6px; padding:8px; width:100%;" placeholder="Masukkan nama anggota regu ..." />
+      </div>
+      <div class="field" id="memberName2Wrap" style="display:none;">
+        <label for="memberName2">Nama Anggota Regu 2</label>
+        <input type="text" id="memberName2" class="mono" style="background:var(--bg-raised); color:var(--text); border:1px solid var(--hairline); border-radius:6px; padding:8px; width:100%;" placeholder="Masukkan nama anggota regu kedua ..." />
+      </div>
+      <div class="sub" id="memberSelectionNote" style="font-size:12px; color:var(--text);">Isi nama anggota regu sebelum melakukan scan checkpoint.</div>
+    </div>
+    <div class="cp-grid" id="cpGrid"></div>
+  </section>
+
+  <!-- ============ VIEW: RIWAYAT PATROLI ============ -->
+  <section class="view" id="view-riwayat">
+    <div class="section-title">
+      <h2>Riwayat Patroli Saya</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <label style="font-size:13px;">Dari <input type="date" id="riwayatFrom" style="margin-left:6px;"/></label>
+        <label style="font-size:13px;">Sampai <input type="date" id="riwayatTo" style="margin-left:6px;"/></label>
+        <button class="btn btn-sm" id="riwayatClearFilter">Reset</button>
+        <span class="count" id="riwayatCount">0 catatan</span>
+      </div>
+    </div>
+    <div class="panel table-wrap">
+      <table>
+        <thead>
+          <tr><th>Waktu</th><th>Checkpoint</th><th>Lokasi Scan</th><th>Status</th><th>Catatan</th></tr>
+        </thead>
+        <tbody id="riwayatBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: LAPOR KEJADIAN ============ -->
+  <section class="view" id="view-lapor">
+    <div class="section-title"><h2>Lapor Kejadian</h2></div>
+    <div class="panel" style="padding:20px; max-width:520px;">
+      <form id="incidentForm">
+        <div class="field">
+          <label for="incSeverity">Tingkat Kejadian</label>
+          <select id="incSeverity" required>
+            <option value="rendah">Rendah — informasi umum</option>
+            <option value="sedang">Sedang — perlu ditindaklanjuti</option>
+            <option value="tinggi">Tinggi — darurat / bahaya</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="incDesc">Deskripsi Kejadian</label>
+          <textarea id="incDesc" placeholder="Jelaskan apa yang terjadi, kondisi di lapangan, dsb." required></textarea>
+        </div>
+        <div class="field">
+          <label for="incPhoto">Foto Bukti (opsional)</label>
+          <input type="file" id="incPhoto" accept="image/*" capture="environment" />
+          <img id="incPhotoPreview" class="photo-preview" />
+        </div>
+        <div class="field">
+          <label>Lokasi</label>
+          <div class="mono text-dim" id="incLocationLabel" style="font-size:12px;">Lokasi akan diambil otomatis saat kirim.</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Kirim Laporan</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: RIWAYAT KEJADIAN ============ -->
+  <section class="view" id="view-riwayat-kejadian">
+    <div class="section-title">
+      <h2>Riwayat Laporan Saya</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <label style="font-size:13px;">Dari <input type="date" id="riwayatIncFrom" style="margin-left:6px;"/></label>
+        <label style="font-size:13px;">Sampai <input type="date" id="riwayatIncTo" style="margin-left:6px;"/></label>
+        <button class="btn btn-sm" id="riwayatIncClearFilter">Reset</button>
+        <span class="count" id="incCount">0 laporan</span>
+      </div>
+    </div>
+    <div class="panel table-wrap">
+      <table>
+        <thead><tr><th>Waktu</th><th>Tingkat</th><th>Deskripsi</th><th>Status</th></tr></thead>
+        <tbody id="incBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+  <!-- Modal: Tambah anggota regu (untuk Danru) -->
+  <div class="modal-overlay" id="addMemberModal">
+    <div class="panel modal">
+      <button class="modal-close" data-close>&times;</button>
+      <h3>Tambah Anggota Regu</h3>
+      <div class="sub">Username dan password akan dibuat otomatis untuk anggota baru.</div>
+      <form id="addMemberForm">
+        <div class="field"><label for="newName">Nama Lengkap</label><input type="text" id="newName" required /></div>
+        <div id="addMemberSuccess" class="sub" style="display:none; margin-top:12px; color:var(--green);"></div>
+        <button type="submit" class="btn btn-primary btn-block">Simpan Anggota</button>
+      </form>
+    </div>
+  </div>
+
+<nav class="tabbar">
+  <button data-view="checkpoint" class="active">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+    Checkpoint
+  </button>
+  <button data-view="riwayat">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    Riwayat
+  </button>
+  <button data-view="lapor">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-8.25 3.75h.008v.008h-.008v-.008z"/></svg>
+    Lapor
+  </button>
+  <button data-view="riwayat-kejadian">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    Laporan
+  </button>
+</nav>
+
+<!-- Floating SOS button -->
+<button id="sosBtn" class="sos-fab" title="Kirim sinyal SOS">SOS</button>
+
+<!-- ============ MODAL: SCAN QR ============ -->
+<div class="modal-overlay" id="scanModal">
+  <div class="panel modal">
+    <button class="modal-close" data-close>&times;</button>
+    <h3 id="scanTitle">Scan Checkpoint</h3>
+    <div class="sub">Arahkan kamera ke kode QR pada titik checkpoint.</div>
+    <div id="qr-reader"></div>
+    <div class="scan-status" id="scanStatus">Menyiapkan kamera…</div>
+    <div class="field mt-16" style="display:none" id="manualEntryWrap">
+      <label for="manualCode">Atau masukkan kode checkpoint manual</label>
+      <input type="text" id="manualCode" placeholder="mis. cp_1" />
+    </div>
+    <button class="btn btn-ghost btn-sm mt-8" id="toggleManual">Tidak bisa scan? Input manual</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: KONFIRMASI CHECK-IN ============ -->
+<div class="modal-overlay" id="checkinModal">
+  <div class="panel modal">
+    <button class="modal-close" data-close>&times;</button>
+    <h3>Konfirmasi Checkpoint</h3>
+    <div class="sub" id="checkinSub">—</div>
+    <div class="field">
+      <label for="checkinNote">Catatan (opsional)</label>
+      <textarea id="checkinNote" placeholder="Kondisi area, hal yang perlu dicatat, dsb."></textarea>
+    </div>
+    <div class="field">
+      <label for="checkinPhoto">Foto (opsional)</label>
+      <input type="file" id="checkinPhoto" accept="image/*" capture="environment" />
+      <img id="checkinPhotoPreview" class="photo-preview" />
+    </div>
+    <div class="mono text-dim" id="checkinLocStatus" style="font-size:12px; margin-bottom:14px;">Mengambil lokasi GPS…</div>
+    <button class="btn btn-primary btn-block" id="confirmCheckinBtn">Catat Kunjungan</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="js/db.js"></script>
+<script src="js/petugas.js"></script>
+</body>
+</html>

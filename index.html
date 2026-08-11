@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Patroli Digital — Masuk</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="login-shell">
+  <div class="login-scanline"></div>
+
+  <div class="panel login-card">
+    <div class="login-eyebrow">Pos Jaga · Sistem Terpasang</div>
+    <h1>Patroli Digital</h1>
+    <div class="login-sub">Masuk untuk memulai atau memantau ronda checkpoint.</div>
+
+    <div id="loginError" class="login-error"></div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" autocomplete="username" placeholder="mis. budi" required />
+      </div>
+      <div class="field">
+        <label for="password">Kata Sandi</label>
+        <input type="password" id="password" autocomplete="current-password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+    </form>
+
+    <div class="demo-accounts">
+      <div><b>admin</b> / admin123 &nbsp;→&nbsp; dashboard admin</div>
+      <div><b>budi</b> / patroli123 &nbsp;→&nbsp; akun petugas</div>
+      <div><b>sari</b> / patroli123 &nbsp;→&nbsp; akun petugas</div>
+    </div>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script>
+  // Kalau sudah login, langsung arahkan ke dashboard yang sesuai
+  (function () {
+    const user = Auth.currentUser();
+    if (user) {
+      window.location.href = user.role === "admin" ? "admin.html" : "petugas.html";
+    }
+  })();
+
+  document.getElementById("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const errBox = document.getElementById("loginError");
+    const result = Auth.login(username, password);
+    if (!result.ok) {
+      errBox.textContent = result.error;
+      errBox.classList.add("show");
+      return;
+    }
+    window.location.href = result.user.role === "admin" ? "admin.html" : "petugas.html";
+  });
+</script>
+</body>
+</html>
